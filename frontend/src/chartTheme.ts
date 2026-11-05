@@ -5,7 +5,7 @@ import type { Theme } from "./theme";
  * which clash with the app. These overrides make every chart look like part
  * of the app, in light and dark mode.
  */
-export const CHART_COLORS = ["#6366f1", "#10b981", "#f59e0b", "#ec4899", "#8b5cf6", "#06b6d4", "#f97316", "#64748b"];
+export const CHART_COLORS = ["#3d6f9e", "#d08a3c", "#4f9473", "#b4545b", "#7a68a6", "#4c97a6", "#9c7a52", "#7a7a73"];
 
 const INK: Record<Theme, { text: string; grid: string; hover: string; border: string }> = {
   light: { text: "#334155", grid: "rgba(100, 116, 139, 0.16)", hover: "#ffffff", border: "#e2e8f0" },

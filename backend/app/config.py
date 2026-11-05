@@ -15,7 +15,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    app_name: str = "AI Data Analyst Agent"
+    app_name: str = "Data Analyst"
     # Bytes on the wire. The browser gzips CSVs before sending, so this is
     # usually the compressed size; it stays under the 100 MB request cap common
     # at hosting edges.

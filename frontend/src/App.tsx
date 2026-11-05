@@ -138,16 +138,7 @@ export default function App() {
     <>
       <div className="topbar">
         <div className="topbar-inner">
-          <span className="brand">
-            <span className="brand-mark" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-                <rect x="3" y="12" width="4" height="9" rx="1.5" />
-                <rect x="10" y="7" width="4" height="14" rx="1.5" />
-                <rect x="17" y="3" width="4" height="18" rx="1.5" />
-              </svg>
-            </span>
-            AI Data Analyst
-          </span>
+          <span className="brand">Data Analyst</span>
           <div className="topbar-actions">
             {result && (
               <button type="button" className="btn secondary" onClick={startOver}>
@@ -163,13 +154,10 @@ export default function App() {
         {!result && (
           <>
             <header className="hero">
-              <span className="eyebrow">Exploratory data analysis</span>
-              <h1>
-                Understand any spreadsheet <span className="gradient-text">in seconds</span>
-              </h1>
+              <h1>Explore a spreadsheet</h1>
               <p>
-                Upload a CSV or Excel file. Get its quality, every column profiled, how the columns relate,
-                and an honest read on what the data can and can't support.
+                Upload a CSV or Excel file to see its quality problems, a profile of each column, how the
+                columns relate, and what the data can and can't tell you.
               </p>
             </header>
             <div className="panel">
@@ -192,8 +180,8 @@ export default function App() {
                       Analyzing your file <Elapsed />
                     </p>
                     <p className="muted">
-                      Checking quality, profiling every column and testing relationships. Large files, or a
-                      server that was asleep, can take a few minutes.
+                      Large files can take a few minutes, and so can the first upload after the server has been
+                      idle.
                     </p>
                   </div>
                   <button type="button" className="btn secondary small-btn" onClick={cancel}>
@@ -208,13 +196,15 @@ export default function App() {
               onOpen={reopen}
               onClear={() => setRecent(forgetAll())}
             />
-            <p className="privacy-note">
-              Your file is processed on this server. Its results are deleted at the latest an hour after you
-              last open them, or right away with the Delete button, and are only reachable through your
-              private link. If the server has a language-model key set, the computed results (column names,
-              statistics and the most common values, not the raw file) are sent to that model to write the
-              explanation.
-            </p>
+            <details className="privacy-note">
+              <summary>What happens to your file</summary>
+              <p>
+                It is analyzed on this server and the results are deleted an hour after you last open them,
+                or straight away if you press Delete. Only you have the link. If a language model is set up,
+                it receives the computed results (column names, statistics and common values), never the raw
+                file.
+              </p>
+            </details>
           </>
         )}
 
