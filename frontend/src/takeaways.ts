@@ -7,13 +7,6 @@ function pct(value: number) {
   return `${formatNumber(value)}%`;
 }
 
-export function overviewTakeaway(r: AnalysisResult): string {
-  const cells = r.columns.reduce((sum, c) => sum + c.null_count + c.non_null_count, 0);
-  const filled = r.columns.reduce((sum, c) => sum + c.non_null_count, 0);
-  const share = cells ? (filled / cells) * 100 : 100;
-  return `${r.row_count.toLocaleString()} rows × ${r.column_count} columns · ${pct(Math.round(share * 10) / 10)} of cells filled`;
-}
-
 export function qualityTakeaway(r: AnalysisResult): string {
   if (r.quality_issues.length === 0) return "No quality issues found.";
   const serious = r.quality_issues.filter((i) => i.severity === "error" || i.severity === "warning").length;

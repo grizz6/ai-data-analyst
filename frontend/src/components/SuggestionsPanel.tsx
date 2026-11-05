@@ -38,8 +38,36 @@ function List({ label, items, className }: { label: string; items: string[]; cla
   );
 }
 
-function StepItem({ step, onAction }: { step: Step; onAction: (action: RecommendationAction) => void }) {
+function Notes({ label, items }: { label: string; items: string[] }) {
+  if (!items.length) return null;
+  return (
+    <div className="step-notes">
+      <span className="step-notes-label">{label}</span>
+      <List label={label} items={items} className="step-notes-list" />
+    </div>
+  );
+}
+
+/** Cautions that appear on more than one card; shown once above the list instead of on every card. */
+function sharedNotes(steps: Step[]): string[] {
+  const seen = new Map<string, number>();
+  for (const step of steps) {
+    for (const note of new Set([...step.risks, ...step.check_first])) seen.set(note, (seen.get(note) ?? 0) + 1);
+  }
+  return [...seen].filter(([, count]) => count > 1).map(([note]) => note);
+}
+
+function StepItem({
+  step,
+  onAction,
+  hide = [],
+}: {
+  step: Step;
+  onAction: (action: RecommendationAction) => void;
+  hide?: string[];
+}) {
   const [label, tone] = READINESS[step.readiness];
+  const keep = (items: string[]) => items.filter((item) => !hide.includes(item));
   return (
     <li>
       <div className="plan-step-text">
@@ -47,8 +75,8 @@ function StepItem({ step, onAction }: { step: Step; onAction: (action: Recommend
           <strong>{step.title}</strong> <span className={`badge ${tone}`}>{label}</span>
         </span>
         <span>{step.why}</span>
-        <List label="Risks" items={step.risks} className="risks" />
-        <List label="Check first" items={step.check_first} className="check-first" />
+        <Notes label="Risks" items={keep(step.risks)} />
+        <Notes label="Check first" items={keep(step.check_first)} />
       </div>
       <button type="button" className="btn secondary small-btn" onClick={() => onAction(step.action)}>
         {step.action.label}
@@ -71,6 +99,7 @@ export default function SuggestionsPanel({ sessionId, review, recommendations, o
   const [error, setError] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
   const shown = showAll ? recommendations : recommendations.slice(0, SHOWN_AT_FIRST);
+  const shared = sharedNotes(recommendations);
 
   const makePlan = async (text: string = goal) => {
     const asked = text.trim();
@@ -90,9 +119,9 @@ export default function SuggestionsPanel({ sessionId, review, recommendations, o
   return (
     <>
       {review && (
-        <section className="stats-section analyst-read" aria-label="Analyst's read">
+        <section className="stats-section analyst-read" aria-label="Overall assessment">
           <h3>
-            Analyst's read{" "}
+            Overall assessment{" "}
             <Hint text="A critical review of the whole dataset: what would mislead an analysis, what it does well, and what it can't support. Every point is computed from the exploration." />
           </h3>
           <p className={`verdict ${VERDICT[review.readiness]}`}>{review.verdict}</p>
@@ -127,11 +156,19 @@ export default function SuggestionsPanel({ sessionId, review, recommendations, o
         {recommendations.length === 0 ? (
           <p className="muted">No analysis stands out for this file.</p>
         ) : (
-          <ol className="plan-steps">
-            {shown.map((rec) => (
-              <StepItem key={rec.id} step={rec} onAction={onAction} />
-            ))}
-          </ol>
+          <>
+            {shared.length > 0 && (
+              <div className="shared-notes">
+                <span className="step-notes-label">Applies to several of these</span>
+                <List label="Applies to several of these" items={shared} className="step-notes-list" />
+              </div>
+            )}
+            <ol className="plan-steps">
+              {shown.map((rec) => (
+                <StepItem key={rec.id} step={rec} onAction={onAction} hide={shared} />
+              ))}
+            </ol>
+          </>
         )}
         {recommendations.length > SHOWN_AT_FIRST && (
           <button type="button" className="link-btn" onClick={() => setShowAll((v) => !v)}>

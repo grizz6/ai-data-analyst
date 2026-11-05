@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  overviewTakeaway,
   qualityTakeaway,
   relationshipsTakeaway,
   timeSeriesTakeaway,
@@ -8,12 +7,6 @@ import {
 import { sampleResult } from "./test/fixtures";
 
 describe("takeaways", () => {
-  it("sums filled cells across columns", () => {
-    const result = sampleResult();
-    result.columns = result.columns.map((c, i) => (i === 0 ? { ...c, null_count: 31, non_null_count: 0 } : c));
-    expect(overviewTakeaway(result)).toBe("31 rows × 5 columns · 80% of cells filled");
-  });
-
   it("names the column with the most gaps", () => {
     const result = sampleResult({
       quality_issues: [{ category: "missing", column: "units", details: {}, message: "", severity: "warning" }],

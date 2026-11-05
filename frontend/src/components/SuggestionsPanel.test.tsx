@@ -57,6 +57,20 @@ describe("SuggestionsPanel", () => {
     expect(items()).toHaveLength(result.recommendations.length);
   });
 
+  it("shows a caution shared by several analyses once, above the list, and keeps the rest on their card", () => {
+    const [first, second] = sampleResult().recommendations;
+    const shared = "Correlation isn't cause.";
+    const recommendations = [
+      { ...first, risks: [shared, "Only on the first card."], check_first: [] },
+      { ...second, risks: [], check_first: [shared] },
+    ];
+    render(<SuggestionsPanel sessionId="s" review={null} recommendations={recommendations} onAction={() => {}} />);
+    const list = screen.getByRole("region", { name: "What this data could be used for" });
+    expect(within(list).getAllByText(shared)).toHaveLength(1);
+    expect(within(list).getByRole("list", { name: "Applies to several of these" })).toHaveTextContent(shared);
+    expect(within(list).getByRole("list", { name: "Risks" })).toHaveTextContent("Only on the first card.");
+  });
+
   it("shows the server's message when planning fails", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse({ detail: "Too many questions." }, 429)));
     render(<SuggestionsPanel sessionId="s" review={null} recommendations={[]} onAction={() => {}} />);
@@ -67,7 +81,7 @@ describe("SuggestionsPanel", () => {
   it("opens with a critical read of the data: verdict, concerns, strengths and limits", () => {
     const result = sampleResult();
     render(<SuggestionsPanel sessionId="s" review={result.review} recommendations={[]} onAction={() => {}} />);
-    const read = screen.getByRole("region", { name: "Analyst's read" });
+    const read = screen.getByRole("region", { name: "Overall assessment" });
     expect(within(read).getByText(result.review!.verdict)).toHaveClass("verdict", "warning");
     const concerns = within(read).getByRole("list", { name: "Concerns" });
     expect(within(concerns).getAllByRole("listitem")[0]).toHaveTextContent(/^Only 31 rows/);
