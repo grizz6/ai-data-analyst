@@ -2,7 +2,6 @@ import { lazy, Suspense, useRef, useState, type KeyboardEvent } from "react";
 import { cleanedCsvUrl, deleteSession, dictionaryUrl, printableReportUrl, reportDownloadUrl } from "../api";
 import { formatNumber, formatP, friendlyType } from "../format";
 import {
-  overviewTakeaway,
   qualityTakeaway,
   relationshipsTakeaway,
   suggestionsTakeaway,
@@ -142,12 +141,6 @@ export default function AnalysisDashboard({ result, loading = false, onAnalyzeSh
     <>
       <div className="file-card">
         <div className="file-main">
-          <span className="file-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="4" width="18" height="16" rx="2.5" />
-              <path d="M3 9.5h18M3 15h18M9 4v16" />
-            </svg>
-          </span>
           <div>
             <h1 className="file-name">{result.filename}</h1>
             <p className="muted small">
@@ -184,22 +177,26 @@ export default function AnalysisDashboard({ result, loading = false, onAnalyzeSh
           <a className="btn" href={reportDownloadUrl(result.session_id)} download>
             Download report
           </a>
-          <a
-            className="btn secondary"
-            href={printableReportUrl(result.session_id)}
-            target="_blank"
-            rel="noopener noreferrer"
-            title="Opens the report in a new tab with the print dialog; choose 'Save as PDF'."
-          >
-            Save as PDF
-          </a>
-          <a className="btn secondary" href={dictionaryUrl(result.session_id)} download>
-            Data dictionary
-          </a>
-          <a className="btn secondary" href={cleanedCsvUrl(result.session_id)} download>
-            Cleaned CSV
-          </a>
-          <button type="button" className="btn danger" disabled={deleting} onClick={handleDelete}>
+          <details className="menu">
+            <summary className="btn secondary">More downloads</summary>
+            <div className="menu-list">
+              <a
+                href={printableReportUrl(result.session_id)}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Opens the report in a new tab with the print dialog; choose 'Save as PDF'."
+              >
+                Save as PDF
+              </a>
+              <a href={dictionaryUrl(result.session_id)} download>
+                Data dictionary
+              </a>
+              <a href={cleanedCsvUrl(result.session_id)} download>
+                Cleaned CSV
+              </a>
+            </div>
+          </details>
+          <button type="button" className="text-btn danger-text" disabled={deleting} onClick={handleDelete}>
             {deleting ? "Deleting…" : "Delete"}
           </button>
         </div>
@@ -235,7 +232,6 @@ export default function AnalysisDashboard({ result, loading = false, onAnalyzeSh
 
       {tab === "overview" && (
         <section {...panelProps("overview")}>
-          <p className="takeaway">{overviewTakeaway(result)}</p>
           <div className="stats">
             <Tile label="Rows" value={result.row_count.toLocaleString()} />
             <Tile label="Columns" value={String(result.column_count)} />
@@ -245,13 +241,12 @@ export default function AnalysisDashboard({ result, loading = false, onAnalyzeSh
             <Tile label="Quality issues" value={String(result.quality_issues.length)} tone={toCheck ? "attention" : "good"} />
           </div>
           <div className="story" aria-label="What this dataset tells you">
-            <h3>What this dataset is</h3>
+            <h3>Summary</h3>
             <p>{result.explanation.dataset_overview}</p>
-            <h3>What it tells you</h3>
             <p style={{ whiteSpace: "pre-wrap" }}>{result.explanation.analysis_summary}</p>
             {result.explanation.recommendations.length > 0 && (
               <>
-                <h3>Check before using it</h3>
+                <h3>Before you rely on it</h3>
                 <ul>
                   {result.explanation.recommendations.map((r, i) => (
                     <li key={i}>{r}</li>
@@ -267,9 +262,11 @@ export default function AnalysisDashboard({ result, loading = false, onAnalyzeSh
                   : "Rule-based summary, built from the computed results."}
             </p>
           </div>
-          <h3>At a glance</h3>
+          <h3>Charts</h3>
           <Charts charts={[...(visuals.overview ?? []), ...(visuals.explore ?? [])]} result={result} />
           {result.numeric_summaries.length > 0 && (
+            <>
+            <h3>Numeric columns</h3>
             <div className="scroll-table">
               <table className="data" aria-label="Numeric statistics">
                 <thead>
@@ -300,6 +297,7 @@ export default function AnalysisDashboard({ result, loading = false, onAnalyzeSh
                 </tbody>
               </table>
             </div>
+            </>
           )}
           {result.rule_insights.length > 0 && (
             <details className="summary-details">

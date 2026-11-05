@@ -70,12 +70,11 @@ describe("AnalysisDashboard", () => {
     expect(screen.getByText(/Sample of 100,000 of 694,646 rows/)).toBeInTheDocument();
   });
 
-  it("opens on the overview with a one-line takeaway and number tiles", () => {
+  it("opens on the overview with number tiles", () => {
     render(<AnalysisDashboard result={sampleResult()} />);
 
     const overview = screen.getByRole("tabpanel");
     expect(screen.getByRole("tab", { name: "Overview" })).toHaveAttribute("aria-selected", "true");
-    expect(within(overview).getByText(/^31 rows × 5 columns · .*% of cells filled$/)).toBeInTheDocument();
     expect(within(overview).getByText("Rows").nextSibling).toHaveTextContent("31");
   });
 
