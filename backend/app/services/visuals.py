@@ -37,12 +37,11 @@ def build_visuals(
     quality_issues: list[QualityIssue],
     statistics: StatisticalTests,
     axis: TimeAxis | None,
-    identifiers: list[str],
 ) -> dict[str, list[ChartSpec]]:
     numeric = _numeric(metrics_df)
     categorical = _categorical(metrics_df)
     visuals = {
-        "overview": [c for c in (_column_types(raw_df, metrics_df, identifiers), _completeness(raw_df)) if c],
+        "overview": [c for c in (_completeness(raw_df),) if c],
         "quality": [
             c
             for c in (
@@ -113,32 +112,19 @@ def _grid(count: int) -> tuple[int, int]:
 # ---------------------------------------------------------------------------
 
 
-def _column_types(raw: pd.DataFrame, metrics: pd.DataFrame, identifiers: list[str]) -> ChartSpec | None:
-    counts = {
-        "numbers": len(_numeric(metrics)),
-        "categories": len(_categorical(metrics)),
-        "dates": sum(pd.api.types.is_datetime64_any_dtype(metrics[c]) for c in metrics.columns),
-        "identifiers": len(identifiers),
-    }
-    counts["other text"] = max(0, len(raw.columns) - sum(counts.values()))
-    counts = {k: v for k, v in counts.items() if v}
-    if not counts:
-        return None
-    fig = go.Figure(go.Pie(labels=list(counts), values=list(counts.values()), hole=0.55, textinfo="label+value"))
-    fig.update_layout(showlegend=False)
-    return _spec(fig, "column_types", "Column types", "pie", 320)
-
-
 def _completeness(raw: pd.DataFrame) -> ChartSpec | None:
+    """Rows split into complete, gappy and duplicate; skipped when every row is complete and unique."""
     if raw.empty:
         return None
     complete = int(raw.notna().all(axis=1).sum())
     duplicate = int(raw.duplicated().sum())
+    if complete == len(raw) and duplicate == 0:
+        return None
     values = {"complete rows": complete - duplicate, "rows with gaps": len(raw) - complete, "duplicate rows": duplicate}
     values = {k: max(0, v) for k, v in values.items() if v > 0}
     fig = go.Figure(go.Pie(labels=list(values), values=list(values.values()), hole=0.55, textinfo="label+percent"))
     fig.update_layout(showlegend=False)
-    return _spec(fig, "row_completeness", "Rows", "pie", 320)
+    return _spec(fig, "row_completeness", "Complete and incomplete rows", "pie", 320)
 
 
 # ---------------------------------------------------------------------------
