@@ -69,9 +69,7 @@ def compute_analysis(source: ingestion.Source, filename: str, sheet: str | None 
     model_targets = targets.suggest_targets(metrics_df)
     variable_profiles = variables.profile_variables(prepared_df, identifiers, axis)
     kinds = {v.name: v.kind for v in variable_profiles if v.name in metrics_df.columns}
-    tab_charts = visuals.build_visuals(
-        raw_df, metrics_df, quality_issues, statistical_tests, axis, identifiers
-    )
+    tab_charts = visuals.build_visuals(raw_df, metrics_df, quality_issues, statistical_tests, axis)
     rule_insights = insights.generate_rule_insights(
         prepared_df,
         quality_issues,
