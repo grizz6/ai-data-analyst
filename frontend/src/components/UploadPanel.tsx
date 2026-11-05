@@ -89,7 +89,7 @@ export default function UploadPanel({ onUpload, onReject, loading }: Props) {
         </svg>
       </div>
       <p className="upload-title">Drop a CSV or Excel file here</p>
-      <p className="upload-sub">or choose one from your computer</p>
+      <p className="upload-sub">or</p>
       <input
         ref={inputRef}
         type="file"
@@ -124,12 +124,12 @@ export default function UploadPanel({ onUpload, onReject, loading }: Props) {
             }
           }}
         >
-          No file handy? Try the sample sales data
+          Try the sample sales data
         </button>
       </p>
       <p className="upload-limits">
-        CSV up to {maxCsvMb} MB, Excel up to {maxExcelMb} MB · Big CSVs are compressed before upload, and
-        analyzed on a random sample of rows
+        CSV up to {maxCsvMb} MB, Excel up to {maxExcelMb} MB. Very large files are analyzed on a random sample
+        of rows.
       </p>
     </div>
   );
