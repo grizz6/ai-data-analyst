@@ -4,7 +4,7 @@
 
 **Live:** https://ai-data-analyst-xz78.onrender.com
 
-**Built with:** FastAPI · Pandas · NumPy · SciPy · statsmodels · Plotly · React · TypeScript · Vite · Groq (`openai/gpt-oss-120b`) · Render · GitHub Actions
+**Built with:** FastAPI · Pandas · NumPy · SciPy · statsmodels · Plotly · React · TypeScript · Vite · Groq (`openai/gpt-oss-120b`) · Render · GitHub Actions · [Claude Code](https://claude.com/claude-code) (AI pair programmer)
 
 ## The problem
 
